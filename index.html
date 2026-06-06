@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>IELTS Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0a0a0f;
+      color: #e8e8f0;
+      font-family: 'DM Mono', 'Courier New', monospace;
+      padding: 24px 16px;
+    }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #111; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+    .wrap { max-width: 600px; margin: 0 auto; }
+    .header { margin-bottom: 32px; }
+    .title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: #fff; line-height: 1; }
+    .title span { color: #4ADE80; }
+    .subtitle { font-size: 11px; color: #444; letter-spacing: 0.15em; margin-top: 4px; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+    .tab-btn {
+      background: none; border: 1px solid #2a2a3a; color: #666;
+      padding: 8px 20px; cursor: pointer; font-family: 'DM Mono', monospace;
+      font-size: 12px; letter-spacing: 0.1em; transition: all 0.2s; border-radius: 2px;
+    }
+    .tab-btn.active { border-color: #4ADE80; color: #4ADE80; background: rgba(74,222,128,0.05); }
+    .tab-btn:hover:not(.active) { border-color: #444; color: #aaa; }
+
+    .pills { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .pill {
+      background: none; border: 1px solid #2a2a3a; padding: 6px 16px;
+      cursor: pointer; font-family: 'DM Mono', monospace; font-size: 11px;
+      letter-spacing: 0.08em; transition: all 0.2s; border-radius: 2px;
+    }
+
+    .card { background: #0f0f1a; border: 1px solid #1e1e2e; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+    .card-label { font-size: 10px; color: #444; letter-spacing: 0.15em; padding: 8px 0 4px; }
+
+    .mock-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #1a1a2a; }
+    .mock-row:last-child { border-bottom: none; }
+    .checkbox {
+      width: 18px; height: 18px; border: 1px solid #333; border-radius: 2px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: all 0.15s;
+    }
+    .checkbox.checked { background: #4ADE80; border-color: #4ADE80; }
+    .checkbox.checked::after { content: '✓'; color: #000; font-size: 11px; font-weight: 700; }
+    .mock-label { flex: 1; font-size: 13px; color: #888; letter-spacing: 0.05em; transition: all 0.2s; }
+    .mock-label.done { color: #4ADE80; text-decoration: line-through; }
+
+    select {
+      background: #111; border: 1px solid #2a2a3a; color: #e8e8f0;
+      padding: 6px 10px; font-family: 'DM Mono', monospace; font-size: 13px;
+      border-radius: 2px; cursor: pointer; outline: none;
+    }
+    .band-label { font-size: 11px; color: #444; }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card { background: #0f0f1a; border: 1px solid #1e1e2e; border-radius: 4px; padding: 16px; }
+    .stat-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .stat-section { font-size: 10px; color: #555; letter-spacing: 0.1em; }
+    .stat-score { font-size: 26px; font-weight: 500; line-height: 1; }
+    .stat-sub { font-size: 10px; color: #333; margin-top: 4px; }
+    .stat-avg { font-size: 10px; color: #444; margin-top: 2px; }
+
+    /* chart */
+    .chart-wrap { margin-bottom: 20px; }
+    .chart-title { font-size: 10px; color: #444; letter-spacing: 0.15em; margin-bottom: 16px; }
+    .bars { display: flex; gap: 4px; align-items: flex-end; height: 120px; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+    .bar-val { font-size: 9px; height: 12px; display: flex; align-items: center; }
+    .bar-outer { width: 100%; background: #1a1a2a; border-radius: 2px; overflow: hidden; height: 80px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .bar-inner { border-radius: 2px; transition: height 0.3s ease; width: 100%; }
+    .bar-date { font-size: 8px; color: #333; }
+    .bar-date.today { color: #fff; }
+    .band-scale { display: flex; justify-content: space-between; margin-top: 8px; }
+    .band-scale span { font-size: 9px; color: #333; }
+
+    .stat-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat-card-sm { background: #0f0f1a; border: 1px solid #1e1e2e; border-radius: 4px; padding: 12px; }
+    .stat-score-sm { font-size: 20px; font-weight: 500; line-height: 1; }
+
+    .footer { text-align: center; margin-top: 32px; font-size: 10px; color: #2a2a3a; letter-spacing: 0.1em; }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="title">IELTS<span>_</span>TRACKER</div>
+    <div class="subtitle">BAND SCORE LOG — FORTNIGHTLY VIEW</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('today')">TODAY</button>
+    <button class="tab-btn" onclick="switchTab('fortnight')">FORTNIGHT</button>
+  </div>
+
+  <!-- TODAY VIEW -->
+  <div id="view-today">
+    <div class="pills" id="today-pills"></div>
+    <div class="card">
+      <div class="card-label" id="today-card-label"></div>
+      <div id="mock-rows"></div>
+    </div>
+    <div class="stat-grid" id="today-stats"></div>
+  </div>
+
+  <!-- FORTNIGHT VIEW -->
+  <div id="view-fortnight" class="hidden">
+    <div class="pills" id="fortnight-pills"></div>
+    <div class="card chart-wrap">
+      <div class="chart-title" id="chart-title"></div>
+      <div class="bars" id="chart-bars"></div>
+      <div class="band-scale">
+        <span>0</span><span>3</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+      </div>
+    </div>
+    <div class="stat-grid-4" id="fortnight-stats"></div>
+  </div>
+
+  <div class="footer">TARGET: BAND 7.0 — EXAM: JUNE 26</div>
+</div>
+
+<script>
+  const SECTIONS = ["Reading", "Listening", "Writing", "Speaking"];
+  const BAND_SCORES = [0,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9];
+  const COLORS = { Reading: "#4ADE80", Listening: "#60A5FA", Writing: "#F472B6", Speaking: "#FBBF24" };
+
+  let currentTab = "today";
+  let activeSection = "Reading";
+
+  const getTodayKey = () => new Date().toISOString().split("T")[0];
+  const getLast14Days = () => {
+    const days = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      days.push(d.toISOString().split("T")[0]);
+    }
+    return days;
+  };
+  const formatDate = (key) => {
+    const d = new Date(key);
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  };
+
+  let logs = {};
+  try { logs = JSON.parse(localStorage.getItem("ielts_logs") || "{}"); } catch {}
+
+  function saveLogs() {
+    try { localStorage.setItem("ielts_logs", JSON.stringify(logs)); } catch {}
+  }
+
+  function getAvg14(section) {
+    const days = getLast14Days();
+    const scores = days.flatMap(d => [1,2].map(m => logs[d]?.[section]?.[`mock${m}`]).filter(v => v !== undefined && v !== "")).map(Number).filter(v => !isNaN(v));
+    return scores.length ? (scores.reduce((a,b) => a+b,0)/scores.length).toFixed(1) : null;
+  }
+
+  function getAvg7(section) {
+    const days = getLast14Days().slice(-7);
+    const scores = days.flatMap(d => [1,2].map(m => logs[d]?.[section]?.[`mock${m}`]).filter(v => v !== undefined && v !== "")).map(Number).filter(v => !isNaN(v));
+    return scores.length ? (scores.reduce((a,b) => a+b,0)/scores.length).toFixed(1) : null;
+  }
+
+  function renderPills(containerId, onClick) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = SECTIONS.map(s => `
+      <button class="pill" id="pill-${containerId}-${s}"
+        style="border-color:${s===activeSection?COLORS[s]:'#2a2a3a'};color:${s===activeSection?COLORS[s]:'#555'};background:${s===activeSection?COLORS[s]+'10':'none'}"
+        onclick="${onClick}('${s}')">${s.toUpperCase()}</button>
+    `).join("");
+  }
+
+  function switchSection(s) {
+    activeSection = s;
+    renderAll();
+  }
+
+  function renderToday() {
+    const today = getTodayKey();
+    renderPills("today-pills", "switchSection");
+    document.getElementById("today-card-label").textContent = `${formatDate(today).toUpperCase()} — ${activeSection.toUpperCase()}`;
+
+    // Mock rows
+    const rows = document.getElementById("mock-rows");
+    rows.innerHTML = [1,2].map(mock => {
+      const done = logs[today]?.[activeSection]?.[`mock${mock}_done`] || false;
+      const score = logs[today]?.[activeSection]?.[`mock${mock}`] || "";
+      const opts = BAND_SCORES.map(b => `<option value="${b}"${score==b?' selected':''}>${b}</option>`).join("");
+      return `
+        <div class="mock-row">
+          <div class="checkbox${done?' checked':''}" onclick="toggleDone('${today}','${activeSection}','mock${mock}')"></div>
+          <div class="mock-label${done?' done':''}" id="label-${activeSection}-${mock}">Mock Test ${mock}</div>
+          <span class="band-label">BAND</span>
+          <select style="border-color:${score?COLORS[activeSection]:'#2a2a3a'};color:${score?COLORS[activeSection]:'#555'};width:72px"
+            onchange="updateScore('${today}','${activeSection}','mock${mock}',this.value)">
+            <option value="">—</option>${opts}
+          </select>
+        </div>
+      `;
+    }).join("");
+
+    // Stat cards
+    const statsEl = document.getElementById("today-stats");
+    statsEl.innerHTML = SECTIONS.map(s => {
+      const avg14 = getAvg14(s);
+      const todayScores = [1,2].map(m => logs[today]?.[s]?.[`mock${m}`]).filter(v => v !== undefined && v !== "").map(Number);
+      const todayAvg = todayScores.length ? (todayScores.reduce((a,b)=>a+b,0)/todayScores.length).toFixed(1) : null;
+      return `
+        <div class="stat-card">
+          <div class="stat-head"><div class="dot" style="background:${COLORS[s]}"></div><span class="stat-section">${s.toUpperCase()}</span></div>
+          <div class="stat-score" style="color:${todayAvg?COLORS[s]:'#2a2a3a'}">${todayAvg||'—'}</div>
+          <div class="stat-sub">TODAY</div>
+          ${avg14?`<div class="stat-avg">14d avg: ${avg14}</div>`:''}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderFortnight() {
+    renderPills("fortnight-pills", "switchSection");
+    const days = getLast14Days();
+    const today = getTodayKey();
+
+    document.getElementById("chart-title").textContent = `${activeSection.toUpperCase()} — LAST 14 DAYS`;
+
+    const bars = document.getElementById("chart-bars");
+    bars.innerHTML = days.map((d, i) => {
+      const vals = [1,2].map(m => logs[d]?.[activeSection]?.[`mock${m}`]).filter(v => v !== undefined && v !== "").map(Number).filter(v => !isNaN(v));
+      const avg = vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1) : null;
+      const pct = avg ? (parseFloat(avg)/9)*100 : 0;
+      const isToday = d === today;
+      const label = formatDate(d).split(" ")[1];
+      const color = isToday ? COLORS[activeSection] : COLORS[activeSection]+"55";
+      return `
+        <div class="bar-col">
+          <div class="bar-val" style="color:${avg?COLORS[activeSection]:'#2a2a3a'}">${avg||''}</div>
+          <div class="bar-outer">
+            <div class="bar-inner" style="height:${pct}%;background:${color}"></div>
+          </div>
+          <div class="bar-date${isToday?' today':''}">${label}</div>
+        </div>
+      `;
+    }).join("");
+
+    const statsEl = document.getElementById("fortnight-stats");
+    statsEl.innerHTML = SECTIONS.map(s => {
+      const avg7 = getAvg7(s);
+      const avg14 = getAvg14(s);
+      return `
+        <div class="stat-card-sm">
+          <div class="stat-head"><div class="dot" style="background:${COLORS[s]};width:6px;height:6px"></div><span style="font-size:9px;color:#444;letter-spacing:0.08em">${s.slice(0,4).toUpperCase()}</span></div>
+          <div class="stat-score-sm" style="color:${avg7?COLORS[s]:'#2a2a3a'}">${avg7||'—'}</div>
+          <div class="stat-sub">7d avg</div>
+          ${avg14?`<div style="font-size:9px;color:#333;margin-top:1px">14d: ${avg14}</div>`:''}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderAll() {
+    if (currentTab === "today") renderToday();
+    else renderFortnight();
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById("view-today").classList.toggle("hidden", tab !== "today");
+    document.getElementById("view-fortnight").classList.toggle("hidden", tab !== "fortnight");
+    document.querySelectorAll(".tab-btn").forEach((b,i) => b.classList.toggle("active", (i===0&&tab==="today")||(i===1&&tab==="fortnight")));
+    renderAll();
+  }
+
+  function toggleDone(date, section, mock) {
+    if (!logs[date]) logs[date] = {};
+    if (!logs[date][section]) logs[date][section] = {};
+    logs[date][section][`${mock}_done`] = !logs[date][section][`${mock}_done`];
+    saveLogs(); renderAll();
+  }
+
+  function updateScore(date, section, mock, value) {
+    if (!logs[date]) logs[date] = {};
+    if (!logs[date][section]) logs[date][section] = {};
+    logs[date][section][mock] = value;
+    saveLogs(); renderAll();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
